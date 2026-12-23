@@ -1,4 +1,3 @@
-
 package com.heartrobot
 
 import android.app.Activity
@@ -8,6 +7,9 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityManager
+import android.content.Context
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -25,7 +27,15 @@ class MainActivity : Activity() {
         val start = Button(this)
         start.text = "START"
         start.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            val manager = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+            val enabled = manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+                .any { it.resolveInfo.serviceInfo.name == HeartAccessibilityService::class.java.name }
+
+            if (enabled) {
+                title.text = "❤️ ROBOT IS ON"
+            } else {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         layout.addView(start)
 
